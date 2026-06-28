@@ -1,0 +1,45 @@
+name: Selenium Test Automation
+
+on:
+  push:
+    branches:
+      - main
+      
+
+ 
+
+  workflow_dispatch:
+
+jobs:
+  selenium-tests:
+    name: Run Selenium Test Suite
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Verify Maven Installation
+        run: mvn --version
+
+      - name: Resolve Dependencies
+        run: mvn dependency:resolve
+
+      - name: Run Test Suite
+        run: mvn clean test
+
+      - name: Upload Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            target/surefire-reports/
+            test-output/
